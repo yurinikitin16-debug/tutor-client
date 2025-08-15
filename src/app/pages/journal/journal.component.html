@@ -1,0 +1,55 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary btn-sm" (click)="openAddLesson()">+ Lesson</button>
+  </div>
+
+  <h2 class="m-0">Journal ({{ dayLabel() }})</h2>
+
+  <div class="d-flex gap-2 align-items-center">
+    <div class="btn-group btn-group-sm" role="group" aria-label="Days">
+      <button *ngFor="let d of days"
+              class="btn"
+              [class.btn-primary]="selectedDay()===d.val"
+              [class.btn-outline-secondary]="selectedDay()!==d.val"
+              (click)="changeDay(d.val)">
+        {{ d.label }}
+      </button>
+    </div>
+    <a routerLink="/students" class="btn btn-outline-secondary btn-sm">← Students</a>
+  </div>
+</div>
+
+<div *ngIf="loading()" class="text-muted">Loading…</div>
+
+<div *ngIf="!loading()">
+  <div class="mb-2" *ngFor="let g of groups()">
+    <div class="d-flex align-items-center mb-1">
+      <div class="time-pill">{{ g.hour }}</div>
+      <div class="flex-grow-1 border-top ms-2" style="opacity:.2"></div>
+    </div>
+
+    <ng-container *ngIf="g.items.length; else empty">
+      <div class="card card-body py-2 px-3 mb-2"
+           *ngFor="let r of g.items"
+           [ngClass]="{ 'inactive': !r.is_active }"
+           [ngStyle]="r.is_active && r.color ? {'background-color': r.color, 'border-color': r.color} : null">
+        <div class="d-flex justify-content-between gap-3">
+          <div>
+            <div class="fw-semibold">{{ fullName(r) }}</div>
+            <a *ngIf="r.link" [href]="r.link" target="_blank" rel="noopener" class="small text-muted">{{ r.link }}</a>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold">{{ r.start.slice(0,5) }}–{{ r.end.slice(0,5) }}</span>
+            <button class="btn btn-sm btn-outline-primary" (click)="edit(r)">Edit</button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #empty>
+      <div class="text-muted small mb-3">—</div>
+    </ng-template>
+  </div>
+
+  <div *ngIf="!rows().length" class="text-muted">No lessons.</div>
+</div>

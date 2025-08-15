@@ -1,0 +1,10 @@
+.time-pill{
+  min-width: 64px; text-align: center;
+  background:#f1f5f9; border:1px solid #e2e8f0; border-radius:12px;
+  padding:4px 8px; font-weight:600; color:#334155;
+}
+.inactive {
+  opacity: .55;
+  background: #fff !important;
+  border-color: #e5e7eb !important;
+}

@@ -1,0 +1,77 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm" (click)="prevWeek()">◀ Week</button>
+    <button class="btn btn-outline-secondary btn-sm" (click)="nextWeek()">Week ▶</button>
+  </div>
+
+  <h2 class="m-0">Weekly review <span class="text-muted fs-6">({{ rangeLabel() }})</span></h2>
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-primary btn-sm" (click)="toggleAll()">Check all</button>
+    <button class="btn btn-outline-primary btn-sm" (click)="toggleAll(true)">Check active</button>
+    <a routerLink="/journal" class="btn btn-outline-secondary btn-sm">← Journal</a>
+  </div>
+</div>
+
+<div *ngIf="loading()" class="text-muted">Loading…</div>
+
+<div *ngIf="!loading()">
+  <div class="day-block mb-3" *ngFor="let g of grouped()">
+    <div class="d-flex align-items-center mb-1">
+      <div class="date-pill">{{ g.date }}</div>
+      <div class="flex-grow-1 border-top ms-2" style="opacity:.2"></div>
+    </div>
+
+    <div class="card card-body p-2 mb-2" *ngFor="let r of g.items"
+         [ngClass]="{ 'inactive': !r.is_active }"
+         [ngStyle]="badgeStyle(r)">
+      <div class="row g-2 align-items-center">
+        <div class="col-2 text-nowrap fw-semibold">
+          {{ r.start.slice(0,5) }}–{{ r.end.slice(0,5) }}
+        </div>
+
+        <div class="col-5">
+          <div class="fw-semibold">{{ fullName(r) }}</div>
+          <a *ngIf="r.link" [href]="r.link" target="_blank" rel="noopener" class="small text-muted">{{ r.link }}</a>
+        </div>
+
+        <div class="col-1 d-flex justify-content-center">
+          <input class="form-check-input" type="checkbox"
+                 [ngModel]="r.checked" (ngModelChange)="onCheck(r, $event)">
+        </div>
+
+        <div class="col-2">
+          <input type="number" class="form-control form-control-sm" min="0"
+                 [disabled]="!r.checked"
+                 [ngModel]="r.price" (ngModelChange)="onPrice(r,$event)" placeholder="Price">
+        </div>
+
+        <div class="col-2 d-flex gap-2 align-items-center">
+          <select class="form-select form-select-sm"
+                  [disabled]="!r.checked"
+                  [ngModel]="r.status" (ngModelChange)="onStatus(r,$event)">
+            <option value="done">done</option>
+            <option value="missed">missed</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+          <div class="form-check m-0">
+            <input class="form-check-input" type="checkbox"
+                   [disabled]="!r.checked"
+                   [ngModel]="r.is_paid" (ngModelChange)="onPaid(r,$event)">
+            <label class="form-check-label small" [for]="'paid'+r.lesson_id+r.start">paid</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!grouped().length" class="text-muted">No slots this week.</div>
+
+  <div class="d-flex justify-content-end mt-3">
+    <button class="btn btn-primary"
+            [disabled]="!anyChecked() || saving()"
+            (click)="save()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </div>
+</div>

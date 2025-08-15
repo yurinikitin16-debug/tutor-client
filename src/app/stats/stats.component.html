@@ -1,0 +1,69 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">Stats</h2>
+  <a routerLink="/journal" class="btn btn-outline-secondary btn-sm">← Journal</a>
+</div>
+
+<div class="card p-3 mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small mb-1">From</label>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="start">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">To</label>
+      <input type="date" class="form-control form-control-sm" [(ngModel)]="end">
+    </div>
+    <div class="col-md-6 d-flex gap-2">
+      <button class="btn btn-primary btn-sm" (click)="load()">Apply</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="setThisWeek()">This week</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="setLastWeek()">Last week</button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="setThisMonth()">This month</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="text-muted">Loading…</div>
+
+<div *ngIf="!loading && summary">
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="kpi">
+        <div class="kpi-label">Revenue</div>
+        <div class="kpi-value">{{ summary.totalAmount | number }}</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="kpi">
+        <div class="kpi-label">Lessons</div>
+        <div class="kpi-value">{{ summary.totalLessons }}</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="kpi">
+        <div class="kpi-label">Hours</div>
+        <div class="kpi-value">{{ hoursTotal }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+      <tr>
+        <th>Student</th>
+        <th class="text-end">Lessons</th>
+        <th class="text-end">Minutes</th>
+        <th class="text-end">Amount</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let s of summary.byStudent">
+        <td>{{ s.name }} <ng-container *ngIf="s.surname"> {{ s.surname }}</ng-container></td>
+        <td class="text-end">{{ s.lessons }}</td>
+        <td class="text-end">{{ s.minutes }}</td>
+        <td class="text-end">{{ s.amount | number }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

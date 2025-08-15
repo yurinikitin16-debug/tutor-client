@@ -1,0 +1,60 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">Students</h2>
+  <a routerLink="/journal" class="btn btn-outline-secondary btn-sm">Journal →</a>
+</div>
+
+<form [formGroup]="form" class="row g-2 mb-4">
+  <div class="col-md-3">
+    <input class="form-control" placeholder="Name *" formControlName="name">
+  </div>
+  <div class="col-md-3">
+    <input class="form-control" placeholder="Surname" formControlName="surname">
+  </div>
+  <div class="col-md-2">
+    <input type="number" class="form-control" placeholder="Price" formControlName="price">
+  </div>
+  <div class="col-md-3">
+    <input type="url" class="form-control" placeholder="Link (t.me/...)" formControlName="link">
+  </div>
+  <div class="col-md-1">
+    <input type="color" class="form-control form-control-color" formControlName="color" title="Color">
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary" (click)="add()" [disabled]="form.invalid">Add student</button>
+  </div>
+</form>
+
+<div *ngIf="loading">Loading…</div>
+
+<div class="table-responsive" *ngIf="!loading">
+  <table class="table table-sm align-middle">
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>Student</th>
+      <th>Price</th>
+      <th>Link</th>
+      <th>Lessons</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let s of students; index as i">
+      <td>{{ i + 1 }}</td>
+      <td>
+        <span class="badge me-1" [ngStyle]="{'background-color': s.color || '#adb5bd'}">&nbsp;</span>
+        {{ s.name }} <ng-container *ngIf="s.surname"> {{ s.surname }}</ng-container>
+      </td>
+      <td>{{ s.price || '–' }}</td>
+      <td>
+        <a *ngIf="s.link" [href]="s.link" target="_blank" rel="noopener">{{ s.link }}</a>
+        <span *ngIf="!s.link">–</span>
+      </td>
+      <td class="text-end">
+        <button class="btn btn-sm btn-outline-primary me-1" (click)="edit(s)">Edit</button>
+        <button class="btn btn-sm btn-outline-danger" (click)="remove(s)">Delete</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
