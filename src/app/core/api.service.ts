@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Observable} from 'rxjs';
+import {map, Observable} from 'rxjs';
 import {HttpClient} from '@angular/common/http';
 
 export interface Student {
@@ -35,7 +35,7 @@ export interface LessonSummary {
 }
 
 // --- REVIEW / STATS types ---
-export type ReviewStatus = 'done' | 'missed' | 'cancelled';
+export type ReviewStatus = 'done' | 'postponed' | 'cancelled';
 
 export interface ReviewSlot {
   // для UI
@@ -72,7 +72,6 @@ export interface ReviewConfirmRow {
   end_time: string;       // "HH:mm:ss"
   price: number;
   status: ReviewStatus;
-  is_paid: boolean;
 }
 
 export interface StatsByStudent {
@@ -100,9 +99,11 @@ export class ApiService {
 
   // Students
   getStudents(): Observable<Student[]> {
-    const students = this.http.get<Student[]>(`${this.base}/api/students`);
-    console.log(students);
-    return students;
+    return this.http.get<Student[]>(`${this.base}/api/students`).pipe(
+      map(students =>
+        students.sort((a, b) => a.name.localeCompare(b.name, 'uk')) // сортування за іменем
+      )
+    );
   }
 
   addStudent(student: Partial<Student>): Observable<Student> {
@@ -124,6 +125,10 @@ export class ApiService {
 
   addLesson(lesson: Partial<Lesson>) {
     return this.http.post<Lesson>(`${this.base}/api/lessons`, lesson);
+  }
+
+  deleteLesson(id: number) {
+    return this.http.delete<void>(`${this.base}/api/lessons/${id}`);
   }
 
   getLessonsSummaryByDay(day: number) {

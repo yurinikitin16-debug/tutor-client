@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {ApiService, LessonSummary, Student} from '../../core/api.service';
-import { RouterLink } from '@angular/router';
+import {ApiService, LessonSummary} from '../../core/api.service';
 import {NgbDropdownModule, NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {LessonFormModalComponent} from './lesson-form.modal';
 
@@ -12,7 +11,7 @@ type Row = LessonSummary & { hour: string };
 @Component({
   selector: 'app-journal',
   standalone: true,
-  imports: [CommonModule, RouterLink, NgbDropdownModule],
+  imports: [CommonModule, NgbDropdownModule],
   templateUrl: './journal.component.html',
   styleUrls: ['./journal.component.scss']
 })
@@ -100,6 +99,17 @@ export class JournalComponent implements OnInit {
     });
   }
 
+  del(r: Row) {
+    const ok = confirm(`Delete lesson for ${this.fullName(r)} at ${r.start}-${r.end}?`);
+    if (!ok) return;
+
+    this.loading.set(true);
+    this.api.deleteLesson(r.id).subscribe({
+      next: () => this.load(this.selectedDay()),
+      error: _ => this.loading.set(false)
+    });
+  }
+
   edit(r: Row) {
     const ref = this.modal.open(LessonFormModalComponent, { centered: true });
     ref.componentInstance.mode = 'edit';
@@ -128,4 +138,42 @@ export class JournalComponent implements OnInit {
 
   private today(): number { const g = new Date().getDay(); return g===0 ? 7 : g; }
   fullName(x: Summary) { return x.surname ? `${x.name} ${x.surname}` : x.name; }
+
+
+  private addMinutes(hhmm: string, mins: number) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    d.setMinutes(d.getMinutes() + mins);
+    const H = String(d.getHours()).padStart(2,'0');
+    const M = String(d.getMinutes()).padStart(2,'0');
+    return `${H}:${M}`;
+  }
+
+  laneClick(hour: string) {
+
+    const start = `${hour.slice(0,2)}:00`;
+    const end   = this.addMinutes(start, 60);
+
+    // відкриваємо модал з префілом
+    const ref = this.modal.open(LessonFormModalComponent, { centered: true });
+    ref.componentInstance.mode = 'add';
+    ref.componentInstance.initial = {
+      day: this.selectedDay(),
+      lesson_start: start,
+      lesson_end: end,
+      is_active: true
+    };
+
+    ref.result.then((val) => {
+      if (!val) return;
+      const payload = {
+        student_id:  val.student_id,
+        day:         val.day,
+        lesson_start:this.toSS(val.lesson_start),
+        lesson_end:  this.toSS(val.lesson_end),
+        is_active:  !!val.is_active
+      };
+      this.api.addLesson(payload).subscribe(() => this.load(this.selectedDay()));
+    }).catch(() => {});
+  }
 }

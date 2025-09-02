@@ -5,19 +5,49 @@
 
 <div class="card p-3 mb-3">
   <div class="row g-2 align-items-end">
-    <div class="col-md-3">
+    <div class="col-12 col-md-3">
       <label class="form-label small mb-1">From</label>
       <input type="date" class="form-control form-control-sm" [(ngModel)]="start">
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-md-3">
       <label class="form-label small mb-1">To</label>
       <input type="date" class="form-control form-control-sm" [(ngModel)]="end">
     </div>
-    <div class="col-md-6 d-flex gap-2">
+    <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
       <button class="btn btn-primary btn-sm" (click)="load()">Apply</button>
       <button class="btn btn-outline-secondary btn-sm" (click)="setThisWeek()">This week</button>
       <button class="btn btn-outline-secondary btn-sm" (click)="setLastWeek()">Last week</button>
       <button class="btn btn-outline-secondary btn-sm" (click)="setThisMonth()">This month</button>
+    </div>
+  </div>
+
+  <!-- Controls: search + filters -->
+  <div class="row g-2 align-items-center mt-3">
+    <div class="col-12 col-md-6">
+      <input type="search" class="form-control form-control-sm" placeholder="Search student…"
+             [(ngModel)]="q" (ngModelChange)="applyFilters()">
+    </div>
+    <div class="col-6 col-md-2">
+      <select class="form-select form-select-sm" [(ngModel)]="minLessons" (change)="applyFilters()">
+        <option [ngValue]="0">All lessons</option>
+        <option [ngValue]="1">≥ 1 lesson</option>
+        <option [ngValue]="2">≥ 2 lessons</option>
+        <option [ngValue]="3">≥ 3 lessons</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select class="form-select form-select-sm" [(ngModel)]="sortBy" (change)="applyFilters()">
+        <option value="lessons">Sort: Lessons</option>
+        <option value="amount">Sort: Amount</option>
+        <option value="minutes">Sort: Minutes</option>
+        <option value="name">Sort: Name</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm w-100" (click)="toggleDir()">
+        {{ dir === 'desc' ? '▼ Desc' : '▲ Asc' }}
+      </button>
+      <button class="btn btn-outline-secondary btn-sm w-100" (click)="resetFilters()">Reset</button>
     </div>
   </div>
 </div>
@@ -46,21 +76,45 @@
     </div>
   </div>
 
-  <div class="table-responsive">
+  <!-- Mobile cards -->
+  <div class="d-md-none">
+    <div class="card mb-2" *ngFor="let s of view">
+      <div class="card-body py-2">
+        <div class="d-flex justify-content-between">
+          <strong>{{ s.name }}<ng-container *ngIf="s.surname"> {{ s.surname }}</ng-container></strong>
+          <span>{{ s.amount | number }}</span>
+        </div>
+        <div class="small text-muted">
+          {{ s.lessons }} lessons · {{ s.minutes }} min
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="table-responsive d-none d-md-block">
     <table class="table table-sm align-middle">
       <thead>
       <tr>
-        <th>Student</th>
-        <th class="text-end">Lessons</th>
-        <th class="text-end">Minutes</th>
-        <th class="text-end">Amount</th>
+        <th class="sortable" (click)="setSort('name')">
+          Student <span class="sort" *ngIf="sortBy==='name'">{{ dir==='asc'?'▲':'▼' }}</span>
+        </th>
+        <th class="text-end sortable" (click)="setSort('lessons')">
+          Lessons <span class="sort" *ngIf="sortBy==='lessons'">{{ dir==='asc'?'▲':'▼' }}</span>
+        </th>
+        <th class="text-end sortable d-none d-lg-table-cell" (click)="setSort('minutes')">
+          Minutes <span class="sort" *ngIf="sortBy==='minutes'">{{ dir==='asc'?'▲':'▼' }}</span>
+        </th>
+        <th class="text-end sortable" (click)="setSort('amount')">
+          Amount <span class="sort" *ngIf="sortBy==='amount'">{{ dir==='asc'?'▲':'▼' }}</span>
+        </th>
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let s of summary.byStudent">
-        <td>{{ s.name }} <ng-container *ngIf="s.surname"> {{ s.surname }}</ng-container></td>
+      <tr *ngFor="let s of view">
+        <td>{{ s.name }}<ng-container *ngIf="s.surname"> {{ s.surname }}</ng-container></td>
         <td class="text-end">{{ s.lessons }}</td>
-        <td class="text-end">{{ s.minutes }}</td>
+        <td class="text-end d-none d-lg-table-cell">{{ s.minutes }}</td>
         <td class="text-end">{{ s.amount | number }}</td>
       </tr>
       </tbody>

@@ -1,11 +1,14 @@
-<div class="d-flex align-items-center justify-content-between mb-3">
-  <div class="d-flex gap-2">
+<div class="d-flex align-items-center justify-content-between mb-2 journal-top flex-wrap">
+  <div class="d-flex gap-2 order-1">
     <button class="btn btn-primary btn-sm" (click)="openAddLesson()">+ Lesson</button>
   </div>
 
-  <h2 class="m-0">Journal ({{ dayLabel() }})</h2>
+  <h2 class="m-0 order-2 journal-title">
+    Journal <small class="text-muted">({{ dayLabel() }})</small>
+  </h2>
 
-  <div class="d-flex gap-2 align-items-center">
+  <!-- Дні тижня для desktop (праворуч). Приховані на мобільному -->
+  <div class="d-none d-md-flex gap-2 align-items-center order-3">
     <div class="btn-group btn-group-sm" role="group" aria-label="Days">
       <button *ngFor="let d of days"
               class="btn"
@@ -15,7 +18,19 @@
         {{ d.label }}
       </button>
     </div>
-    <a routerLink="/students" class="btn btn-outline-secondary btn-sm">← Students</a>
+  </div>
+</div>
+
+<!-- Дні тижня для мобільного: окремий контейнер під заголовком -->
+<div class="week-tabs d-flex d-md-none" role="tablist" aria-label="Days">
+  <div class="btn-group btn-group-sm flex-nowrap" style="gap:.5rem;">
+    <button *ngFor="let d of days"
+            class="btn"
+            [class.btn-primary]="selectedDay()===d.val"
+            [class.btn-outline-secondary]="selectedDay()!==d.val"
+            (click)="changeDay(d.val)">
+      {{ d.label }}
+    </button>
   </div>
 </div>
 
@@ -28,28 +43,33 @@
       <div class="flex-grow-1 border-top ms-2" style="opacity:.2"></div>
     </div>
 
-    <ng-container *ngIf="g.items.length; else empty">
-      <div class="card card-body py-2 px-3 mb-2"
-           *ngFor="let r of g.items"
-           [ngClass]="{ 'inactive': !r.is_active }"
-           [ngStyle]="r.is_active && r.color ? {'background-color': r.color, 'border-color': r.color} : null">
+    <!-- Клікабельна смуга години -->
+    <div class="hour-lane mb-2" (click)="laneClick(g.hour)">
+      <ng-container *ngIf="g.items.length; else empty">
+        <div class="card card-body py-2 px-3 mb-2 lesson-card"
+             *ngFor="let r of g.items"
+             [ngClass]="{ 'inactive': !r.is_active}"
+             (click)="$event.stopPropagation()"
+        [ngStyle]="r.is_active && r.color ? {'background-color': r.color, 'border-color': r.color} : null">
         <div class="d-flex justify-content-between gap-3">
-          <div>
-            <div class="fw-semibold">{{ fullName(r) }}</div>
-            <a *ngIf="r.link" [href]="r.link" target="_blank" rel="noopener" class="small text-muted">{{ r.link }}</a>
+          <div class="min-w-0">
+            <div class="fw-semibold text-truncate">{{ fullName(r) }}</div>
+            <a *ngIf="r.link" [href]="r.link" target="_blank" rel="noopener"
+               class="small text-muted text-truncate d-block">{{ r.link }}</a>
           </div>
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
             <span class="fw-semibold">{{ r.start.slice(0,5) }}–{{ r.end.slice(0,5) }}</span>
-            <button class="btn btn-sm btn-outline-primary" (click)="edit(r)">Edit</button>
+            <button class="btn btn-sm btn-outline-primary" (click)="edit(r); $event.stopPropagation()">Edit</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="del(r); $event.stopPropagation()">Delete</button>
           </div>
         </div>
-      </div>
+    </div>
     </ng-container>
 
     <ng-template #empty>
-      <div class="text-muted small mb-3">—</div>
+      <div class="text-muted small">—</div>
     </ng-template>
   </div>
-
+</div>
   <div *ngIf="!rows().length" class="text-muted">No lessons.</div>
 </div>

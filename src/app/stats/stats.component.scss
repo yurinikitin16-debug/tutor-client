@@ -4,3 +4,10 @@
   .kpi-label { font-size:12px; color:#64748b; text-transform: uppercase; letter-spacing:.04em; }
   .kpi-value { font-size:22px; font-weight:700; color:#0f172a; }
 }
+
+.kpi { border: 1px solid #e7e7e7; border-radius: .75rem; padding: .75rem 1rem; }
+.kpi-label { font-size: .75rem; text-transform: uppercase; color: #6c757d; letter-spacing: .03em; }
+.kpi-value { font-size: 1.6rem; font-weight: 700; }
+
+.sortable { cursor: pointer; user-select: none; }
+.sort { font-size: .7rem; opacity: .7; margin-left: .25rem; }

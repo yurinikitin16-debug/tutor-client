@@ -72,6 +72,9 @@ type FormVal = {
 export class LessonFormModalComponent implements OnInit {
   @Input() mode: 'add' | 'edit' = 'add';
   @Input() initial?: Partial<FormVal>;   // для edit або префіллу
+  @Input() presetDay?: number;
+  @Input() presetStart?: string;
+  @Input() presetEnd?: string;
 
   students: Student[] = [];
   form!: FormGroup;

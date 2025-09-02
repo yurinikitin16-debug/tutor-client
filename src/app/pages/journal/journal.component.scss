@@ -8,3 +8,80 @@
   background: #fff !important;
   border-color: #e5e7eb !important;
 }
+/* прибрати горизонтальний скрол на мобільному */
+:host, .journal-top, .week-tabs { overflow-x: hidden; }
+.journal-top, .week-tabs, .lesson-card, .time-pill { min-width: 0; }
+
+/* заголовок трохи компактніше */
+.journal-title { line-height: 1.1; }
+.journal-title small { font-weight: 600; }
+
+/* мобільні таби тижня під заголовком */
+.week-tabs {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .25rem 0 .5rem;
+  padding-bottom: .25rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.week-tabs .btn-group {
+  display: inline-flex;
+  flex-wrap: wrap;          /* на десктопі кнопки переносяться */
+  overflow-x: hidden;       /* не малювати скрол */
+}
+
+.week-tabs .btn-group .btn {
+  flex: 0 0 auto;           /* таблетки не розтягуються */
+}
+
+/* компактність карток та бейджів часу */
+.time-pill {
+  font-size: .85rem;
+  padding: .15rem .45rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  font-weight: 700;
+}
+.lesson-card {
+  border-radius: .6rem;
+  padding: .5rem .75rem !important;
+}
+.lesson-card .btn { padding: .2rem .5rem; }
+
+.journal-top{
+  width: 100%;
+  flex-wrap: wrap;          /* елементи можуть переноситись */
+  overflow: hidden;         /* прибрати будь-який внутрішній скрол */
+}
+
+/* важливо для flex: дозволяє елементам стискатись і не вилазити */
+.journal-top > * { min-width: 0; }
+
+/* група кнопок днів – без скролу на десктопі */
+.journal-top .btn-group{
+  display: inline-flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+/* трішки щільніше на вузьких екранах */
+@media (max-width: 767.98px) {
+  .journal-top { margin-bottom: .25rem !important; }
+  .lesson-card { padding: .4rem .6rem !important; }
+  .week-tabs .btn-group {
+    flex-wrap: nowrap;        /* все в один рядок */
+    overflow-x: auto;         /* вмикаємо горизонтальний скрол для свайпу */
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.hour-lane{
+  position: relative;
+  min-height: 56px;         /* є куди клікнути навіть без уроків */
+  padding: 2px 0;
+  border-radius: 8px;
+}
+.hour-lane:hover{ background:#f8fafc; cursor: pointer; }
+.hour-lane > .lesson-card:last-child{ margin-bottom: 0 !important; }

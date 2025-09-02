@@ -1,0 +1,11 @@
+/* заголовок не «ламається» на 2 рядки на md+, але можна на xs */
+.review-title { line-height: 1.1; white-space: normal; }
+@media (min-width: 768px) { .review-title { white-space: nowrap; } }
+
+/* картки/ряди не роздувають контейнер */
+.slot-row > [class^="col-"], .slot-row > [class*=" col-"] { min-width: 0; }
+
+/* приховати будь-який горизонтальний скрол у шапці */
+.container-fluid, .row, .review-title { overflow: hidden; }
+
+/* paid-лейбл показуємо лише на md+, на xs іконка/чекбокс достатньо */

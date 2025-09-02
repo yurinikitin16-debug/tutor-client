@@ -1,8 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {ApiService, StatsSummary} from '../core/api.service';
-import {FormsModule} from '@angular/forms';
+import { ApiService, StatsSummary } from '../core/api.service';
+import { FormsModule } from '@angular/forms';
+
+type SortKey = 'lessons' | 'amount' | 'minutes' | 'name';
+type Dir = 'asc' | 'desc';
 
 @Component({
   selector: 'app-stats',
@@ -19,8 +22,20 @@ export class StatsComponent {
   start!: string; // YYYY-MM-DD
   end!: string;
 
+  // пошук/фільтри/сортування
+  q = '';
+  minLessons = 0;
+  sortBy: SortKey = 'lessons';
+  dir: Dir = 'desc';
+
+  // що рендеримо (після застосування пошуку/фільтрів/сорту)
+  view: Array<{ student_id: number; name: string; surname?: string; lessons: number; minutes: number; amount: number }> = [];
+
+  // для коректного сорту імен (укр/рос/англ)
+  private collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+
   constructor(private api: ApiService) {
-    const {start, end} = this.thisWeek();
+    const { start, end } = this.thisWeek();
     this.start = start; this.end = end;
     this.load();
   }
@@ -28,9 +43,69 @@ export class StatsComponent {
   load() {
     this.loading = true;
     this.api.getStats(this.start, this.end).subscribe({
-      next: s => { this.summary = s; this.loading = false; },
+      next: s => {
+        this.summary = s;
+        this.loading = false;
+        this.applyFilters(); // важливо, щоб оновити view
+      },
       error: _ => { this.loading = false; }
     });
+  }
+
+  /** застосувати пошук/фільтри/сортування до summary.byStudent */
+  applyFilters(): void {
+    const rows = this.summary?.byStudent ?? [];
+    const term = this.q.trim().toLowerCase();
+
+    // пошук
+    let res = rows.filter(r => {
+      if (!term) return true;
+      const full = `${r.name ?? ''} ${r.surname ?? ''}`.toLowerCase();
+      return full.includes(term);
+    });
+
+    // фільтр по мін. кількості уроків
+    if (this.minLessons > 0) {
+      res = res.filter(r => r.lessons >= this.minLessons);
+    }
+
+    // сортування
+    const dirMul = this.dir === 'asc' ? 1 : -1;
+    res = [...res].sort((a, b) => {
+      switch (this.sortBy) {
+        case 'name': {
+          const an = `${a.name ?? ''} ${a.surname ?? ''}`.trim();
+          const bn = `${b.name ?? ''} ${b.surname ?? ''}`.trim();
+          return dirMul * this.collator.compare(an, bn);
+        }
+        case 'lessons': return dirMul * (a.lessons - b.lessons);
+        case 'minutes': return dirMul * (a.minutes - b.minutes);
+        case 'amount':  return dirMul * (a.amount  - b.amount);
+      }
+    });
+
+    this.view = res as any;
+  }
+
+  setSort(field: SortKey) {
+    if (this.sortBy === field) {
+      this.toggleDir();
+    } else {
+      this.sortBy = field;
+    }
+    this.applyFilters();
+  }
+
+  toggleDir() {
+    this.dir = this.dir === 'asc' ? 'desc' : 'asc';
+  }
+
+  resetFilters() {
+    this.q = '';
+    this.minLessons = 0;
+    this.sortBy = 'lessons';
+    this.dir = 'desc';
+    this.applyFilters();
   }
 
   // пресети
@@ -39,17 +114,16 @@ export class StatsComponent {
   setThisMonth(){ const r=this.thisMonth(); this.start=r.start; this.end=r.end; this.load(); }
 
   // helpers (Mon..Sun)
-
   private mondayOf(d: Date){ const wd=d.getDay(); const delta=(wd===0?-6:1-wd); const x=new Date(d); x.setDate(x.getDate()+delta); x.setHours(0,0,0,0); return x; }
-// НА ОСЬ ЦЮ:
+
+  // ЛОКАЛЬНА дата YYYY-MM-DD без зсуву (вже правильно)
   private fmtLocal(d: Date){
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;  // локальна дата без зсуву
+    return `${y}-${m}-${day}`;
   }
 
-// Використай fmtLocal у всіх пресетах:
   private thisWeek(){
     const s=this.mondayOf(new Date());
     const e=new Date(s.getTime()+6*86400000);

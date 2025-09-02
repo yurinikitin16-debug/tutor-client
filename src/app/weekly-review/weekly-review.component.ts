@@ -8,7 +8,6 @@ type UiRow = ReviewSlot & {
   checked: boolean;
   price: number | null;
   status: ReviewStatus;
-  is_paid: boolean;
 };
 
 @Component({
@@ -36,12 +35,40 @@ export class WeeklyReviewComponent implements OnInit {
     for (const r of this.rows()) {
       (map[r.date] ??= []).push(r);
     }
-    return Object.entries(map)
+
+    // helpers
+    const parseLocal = (s: string) => {
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, (m - 1), d); // локально, без зсувів
+    };
+    const isoWeekday = (d: Date) => {
+      const wd = d.getDay();           // 0..6 (Нд..Сб)
+      return wd === 0 ? 7 : wd;        // 1..7 (Пн..Нд)
+    };
+    const today = new Date();
+    const todayWd = isoWeekday(today);
+
+    // пріоритет дня відносно сьогодні: 0=сьогодні, 1=завтра, ..., 6=вчора
+    const dayPriority = (dateStr: string) => {
+      const wd = isoWeekday(parseLocal(dateStr));
+      return (wd - todayWd + 7) % 7;
+    };
+
+    return Object
+      .entries(map)
       .map(([date, items]) => ({
-        date, items: items.sort((a,b)=> (a.start+a.name).localeCompare(b.start+b.name))
+        date,
+        items: items.sort((a, b) => (a.start + a.name).localeCompare(b.start + b.name))
       }))
-      .sort((a,b)=> a.date.localeCompare(b.date));
+      .sort((a, b) => {
+        const pa = dayPriority(a.date);
+        const pb = dayPriority(b.date);
+        if (pa !== pb) return pa - pb;
+        // тай-брейк усередині одного пріоритету — за реальною датою
+        return a.date.localeCompare(b.date);
+      });
   });
+
 
   constructor(private api: ApiService) {}
 
@@ -97,11 +124,6 @@ export class WeeklyReviewComponent implements OnInit {
     this.rows.set(next);
   }
 
-  onPaid(row: UiRow, val: boolean) {
-    const next = this.rows().map(r => r === row ? { ...r, is_paid: val } : r);
-    this.rows.set(next);
-  }
-
   save() {
     const toSend: ReviewConfirmRow[] = this.rows()
       .filter(r => r.checked)
@@ -112,8 +134,7 @@ export class WeeklyReviewComponent implements OnInit {
         start_time: r.start,
         end_time: r.end,
         price: Number(r.price || 0),
-        status: r.status,
-        is_paid: r.is_paid
+        status: r.status
       }));
 
     if (!toSend.length) return;
@@ -149,5 +170,14 @@ export class WeeklyReviewComponent implements OnInit {
   fullName(r: UiRow){ return r.surname ? `${r.name} ${r.surname}` : r.name; }
   badgeStyle(r: UiRow){
     return r.is_active && r.color ? {'background-color': r.color, 'border-color': r.color} : null;
+  }
+
+  fmtDateWithDay(d: string) {
+    const date = new Date(d);
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const dd = String(date.getDate()).padStart(2,'0');
+    const mm = String(date.getMonth()+1).padStart(2,'0');
+    const dayName = days[date.getDay()];
+    return `${dd}.${mm} (${dayName})`;
   }
 }
